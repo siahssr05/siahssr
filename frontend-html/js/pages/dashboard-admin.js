@@ -431,7 +431,9 @@ if (adminUser) {
               <div class="col-md-4"><input class="form-control" name="name" placeholder="Name" required /></div>
               <div class="col-md-4"><input class="form-control" name="designation" placeholder="Designation" /></div>
               <div class="col-md-4"><input class="form-control" name="affiliation" placeholder="Affiliation" /></div>
-              <div class="col-md-8"><input class="form-control" name="expertise" placeholder="Expertise" /></div>
+              <div class="col-md-4"><input class="form-control" name="country" placeholder="Country (e.g. Malaysia)" /></div>
+              <div class="col-md-4"><input type="email" class="form-control" name="email" placeholder="Email" /></div>
+              <div class="col-md-4"><input class="form-control" name="expertise" placeholder="Expertise" /></div>
               <div class="col-md-4"><input type="file" accept="image/*" class="form-control" name="photo" /></div>
               <div class="col-12"><button class="btn btn-navy" type="submit">Add Member</button></div>
             </form>
@@ -444,7 +446,7 @@ if (adminUser) {
           <div class="card-siahssr p-3 mb-2 d-flex flex-row align-items-center gap-3">
             <div class="flex-grow-1">
               <div class="fw-bold">${esc(m.name)}</div>
-              <div class="small text-muted">${esc(m.designation)} — ${esc(m.affiliation)}</div>
+              <div class="small text-muted">${esc(m.designation)} — ${esc(m.affiliation)}${m.country ? ` — ${esc(m.country)}` : ""}</div>
             </div>
             <button class="btn btn-sm btn-outline-danger" data-remove-member="${m.id}">Remove</button>
           </div>`

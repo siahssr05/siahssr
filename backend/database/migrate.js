@@ -73,6 +73,7 @@ async function runMigrations() {
   try {
     await connection.query(sql);
     await addMissingColumns(connection, dbName);
+    await addBoardColumns(connection, dbName);
     await relaxSubmissionsPaymentColumns(connection, dbName);
     await dedupeSeedData(connection);
     console.log(`Database schema is up to date (database: ${dbName}).`);
@@ -110,6 +111,27 @@ async function addMissingColumns(connection, dbName) {
   for (const { column, definition } of NEW_PAPER_COLUMNS) {
     if (!existing.has(column)) {
       await connection.query(`ALTER TABLE papers ADD COLUMN \`${column}\` ${definition}`);
+    }
+  }
+}
+
+// Editorial board members now carry a country and an email (ISSN reviewers
+// ask for foreign board members with full details). Same information_schema
+// technique as above so an existing database gets the columns on boot.
+const NEW_BOARD_COLUMNS = [
+  { column: "country", definition: "VARCHAR(100) DEFAULT NULL" },
+  { column: "email", definition: "VARCHAR(150) DEFAULT NULL" },
+];
+
+async function addBoardColumns(connection, dbName) {
+  const [existingCols] = await connection.query(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'editorial_board'`,
+    [dbName]
+  );
+  const existing = new Set(existingCols.map((r) => r.COLUMN_NAME));
+  for (const { column, definition } of NEW_BOARD_COLUMNS) {
+    if (!existing.has(column)) {
+      await connection.query(`ALTER TABLE editorial_board ADD COLUMN \`${column}\` ${definition}`);
     }
   }
 }

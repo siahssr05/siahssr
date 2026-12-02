@@ -127,6 +127,8 @@ CREATE TABLE IF NOT EXISTS editorial_board (
   photo_path VARCHAR(255) DEFAULT NULL,
   bio TEXT,
   expertise VARCHAR(255) DEFAULT NULL,
+  country VARCHAR(100) DEFAULT NULL,
+  email VARCHAR(150) DEFAULT NULL,
   journal_id INT DEFAULT NULL,
   sort_order INT DEFAULT 0,
   FOREIGN KEY (journal_id) REFERENCES journals(id) ON DELETE SET NULL

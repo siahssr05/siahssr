@@ -1,18 +1,3 @@
-api
-  .get("/public/settings")
-  .then((settings) => {
-    document.getElementById("contact-phone1").textContent = settings.contact_phone_1 || "";
-    document.getElementById("contact-phone2").textContent = settings.contact_phone_2 || "";
-    document.getElementById("contact-email").textContent = settings.contact_email || "";
-    document.getElementById("contact-address").textContent = settings.contact_address || "";
-    const websiteLink = document.getElementById("contact-website");
-    if (settings.contact_website) {
-      websiteLink.href = settings.contact_website;
-      websiteLink.textContent = settings.contact_website;
-    }
-  })
-  .catch(() => {});
-
 const captcha = mountCaptcha(document.getElementById("captcha-slot"));
 const form = document.getElementById("contact-form");
 const errorBox = document.getElementById("contact-error");
