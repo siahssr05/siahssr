@@ -426,16 +426,22 @@ if (adminUser) {
       .then((members) => {
         contentEl.innerHTML = `
           <div class="card-siahssr p-4 mb-4">
-            <h6 class="fw-bold mb-3">Add Board Member</h6>
+            <h6 class="fw-bold mb-3" id="board-form-title">Add Board Member</h6>
             <form id="board-form" class="row g-2">
+              <input type="hidden" name="journal_id" value="" />
               <div class="col-md-4"><input class="form-control" name="name" placeholder="Name" required /></div>
               <div class="col-md-4"><input class="form-control" name="designation" placeholder="Designation" /></div>
               <div class="col-md-4"><input class="form-control" name="affiliation" placeholder="Affiliation" /></div>
               <div class="col-md-4"><input class="form-control" name="country" placeholder="Country (e.g. Malaysia)" /></div>
               <div class="col-md-4"><input type="email" class="form-control" name="email" placeholder="Email" /></div>
               <div class="col-md-4"><input class="form-control" name="expertise" placeholder="Expertise" /></div>
-              <div class="col-md-4"><input type="file" accept="image/*" class="form-control" name="photo" /></div>
-              <div class="col-12"><button class="btn btn-navy" type="submit">Add Member</button></div>
+              <div class="col-md-8"><textarea class="form-control" name="bio" rows="2" placeholder="Short bio"></textarea></div>
+              <div class="col-md-4"><input type="number" class="form-control" name="sort_order" placeholder="Display order (0 = first)" /></div>
+              <div class="col-md-6"><input type="file" accept="image/*" class="form-control" name="photo" /><div class="form-text" id="board-photo-hint"></div></div>
+              <div class="col-12 d-flex gap-2">
+                <button class="btn btn-navy" type="submit" id="board-submit-btn">Add Member</button>
+                <button class="btn btn-outline-secondary d-none" type="button" id="board-cancel-btn">Cancel edit</button>
+              </div>
             </form>
           </div>
           <div id="board-list"></div>`;
@@ -448,16 +454,62 @@ if (adminUser) {
               <div class="fw-bold">${esc(m.name)}</div>
               <div class="small text-muted">${esc(m.designation)} — ${esc(m.affiliation)}${m.country ? ` — ${esc(m.country)}` : ""}</div>
             </div>
+            <button class="btn btn-sm btn-outline-primary" data-edit-member="${m.id}">Edit</button>
             <button class="btn btn-sm btn-outline-danger" data-remove-member="${m.id}">Remove</button>
           </div>`
           )
           .join("");
 
-        document.getElementById("board-form").addEventListener("submit", async (e) => {
+        const form = document.getElementById("board-form");
+        const titleEl = document.getElementById("board-form-title");
+        const submitBtn = document.getElementById("board-submit-btn");
+        const cancelBtn = document.getElementById("board-cancel-btn");
+        const photoHint = document.getElementById("board-photo-hint");
+        let editingId = null;
+
+        function resetForm() {
+          editingId = null;
+          form.reset();
+          form.elements.journal_id.value = "";
+          titleEl.textContent = "Add Board Member";
+          submitBtn.textContent = "Add Member";
+          cancelBtn.classList.add("d-none");
+          photoHint.textContent = "";
+        }
+
+        function startEdit(m) {
+          editingId = m.id;
+          form.reset();
+          ["name", "designation", "affiliation", "country", "email", "expertise", "bio"].forEach((f) => {
+            form.elements[f].value = m[f] || "";
+          });
+          form.elements.sort_order.value = m.sort_order ?? "";
+          form.elements.journal_id.value = m.journal_id || "";
+          titleEl.textContent = `Edit Board Member — ${m.name}`;
+          submitBtn.textContent = "Save Changes";
+          cancelBtn.classList.remove("d-none");
+          photoHint.textContent = m.photo_path ? "Leave empty to keep the current photo." : "";
+          form.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const fd = new FormData(e.target);
-          await api.post("/board", fd);
-          renderBoardTab();
+          const fd = new FormData(form);
+          try {
+            if (editingId) await api.put(`/board/${editingId}`, fd);
+            else await api.post("/board", fd);
+            renderBoardTab();
+          } catch (err) {
+            alert((err && err.message) || "Could not save the board member");
+          }
+        });
+        cancelBtn.addEventListener("click", resetForm);
+
+        contentEl.querySelectorAll("[data-edit-member]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const m = members.find((x) => String(x.id) === btn.getAttribute("data-edit-member"));
+            if (m) startEdit(m);
+          });
         });
         contentEl.querySelectorAll("[data-remove-member]").forEach((btn) => {
           btn.addEventListener("click", async () => {
