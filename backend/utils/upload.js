@@ -46,19 +46,19 @@ const uploadPaper = multer({
 const uploadImage = multer({
   storage: makeStorage("board"),
   fileFilter: imageFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150MB
 });
 
 const uploadLogo = multer({
   storage: makeStorage("logos"),
   fileFilter: imageFilter,
-  limits: { fileSize: 3 * 1024 * 1024 },
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150MB
 });
 
 const uploadNotice = multer({
   storage: makeStorage("notices"),
   fileFilter: imageFilter,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150MB
 });
 
 // Institute documents are Word (.docx) only now — same rule as paper
@@ -76,7 +76,7 @@ const documentFilter = (req, file, cb) => {
 const uploadDocument = multer({
   storage: makeStorage("documents"),
   fileFilter: documentFilter,
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150MB
 });
 
 module.exports = { uploadPaper, uploadImage, uploadLogo, uploadNotice, uploadDocument };

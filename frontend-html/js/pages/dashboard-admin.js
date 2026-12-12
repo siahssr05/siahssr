@@ -644,7 +644,7 @@ if (adminUser) {
           <form id="notice-form" class="card-siahssr p-4 mb-4 row g-2">
             <div class="col-md-8"><input class="form-control" name="title" placeholder="Notice title" required /></div>
             <div class="col-md-4"><input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" class="form-control" name="image" required /></div>
-            <div class="col-12 form-text">Image files only (JPG, PNG, WEBP, GIF), up to 5MB. Shown on the homepage sidebar, newest first.</div>
+            <div class="col-12 form-text">Image files only (JPG, PNG, WEBP, GIF), up to 150MB. Shown on the homepage sidebar, newest first.</div>
             <div class="col-12"><button class="btn btn-navy" type="submit">Post Notice</button></div>
           </form>
           <div class="row g-3" id="notices-admin-list"></div>`;
