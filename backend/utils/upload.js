@@ -40,7 +40,7 @@ const imageFilter = (req, file, cb) => {
 const uploadPaper = multer({
   storage: makeStorage("papers"),
   fileFilter: paperFilter,
-  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150MB
 });
 
 const uploadImage = multer({

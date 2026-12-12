@@ -69,8 +69,8 @@ form.addEventListener("submit", async (e) => {
     errorBox.style.display = "";
     return;
   }
-  if (file.size > 15 * 1024 * 1024) {
-    errorBox.textContent = "File size must be less than 15MB";
+  if (file.size > 150 * 1024 * 1024) {
+    errorBox.textContent = "File size must be less than 150MB";
     errorBox.style.display = "";
     return;
   }
