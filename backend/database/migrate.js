@@ -74,6 +74,7 @@ async function runMigrations() {
     await connection.query(sql);
     await addMissingColumns(connection, dbName);
     await addBoardColumns(connection, dbName);
+    await rotateDefaultAdminPassword(connection);
     await relaxSubmissionsPaymentColumns(connection, dbName);
     await dedupeSeedData(connection);
     console.log(`Database schema is up to date (database: ${dbName}).`);
@@ -113,6 +114,24 @@ async function addMissingColumns(connection, dbName) {
       await connection.query(`ALTER TABLE papers ADD COLUMN \`${column}\` ${definition}`);
     }
   }
+}
+
+// The schema seeds an admin account with a well-known default password. If the
+// ADMIN_PASSWORD environment variable is set and that admin still has the
+// default hash, replace it with ADMIN_PASSWORD. After that this never runs
+// again, so changing the password from the dashboard sticks.
+const DEFAULT_ADMIN_HASH = "$2a$10$5VVD8SgYzmx6ubNxqQeBb.XRzxSyqxHYYHLNqQmVWgfj/S7OJ8euC";
+
+async function rotateDefaultAdminPassword(connection) {
+  const newPassword = process.env.ADMIN_PASSWORD;
+  if (!newPassword || newPassword.length < 10) return;
+  const bcrypt = require("bcryptjs");
+  const hashed = await bcrypt.hash(newPassword, 10);
+  const [result] = await connection.query(
+    "UPDATE users SET password = ? WHERE role = 'admin' AND password = ?",
+    [hashed, DEFAULT_ADMIN_HASH]
+  );
+  if (result.affectedRows) console.log("Default admin password replaced with ADMIN_PASSWORD");
 }
 
 // Editorial board members now carry a country and an email (ISSN reviewers

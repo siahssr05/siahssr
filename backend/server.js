@@ -23,6 +23,9 @@ const FRONTEND_DIR = path.join(__dirname, "..", "frontend-html");
 
 const app = express();
 
+// Railway sits behind a proxy; trust the first hop so rate limits see real visitor IPs
+app.set("trust proxy", 1);
+
 // Ensure upload folders exist even on a fresh clone
 ["papers", "board", "logos", "receipts", "notices", "documents"].forEach((sub) => {
   const dir = path.join(__dirname, "uploads", sub);

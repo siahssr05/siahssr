@@ -20,11 +20,10 @@ CREATE TABLE IF NOT EXISTS users (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- Default admin account — email/password as provided by the institute.
--- Log in at /login-admin.html with siahssr05@gmail.com / siahssr05 (change the
--- password from the admin dashboard, or a fresh INSERT with a new bcrypt hash,
--- whenever you'd like). Safe to re-run: ON DUPLICATE KEY UPDATE is a no-op if
--- this account already exists.
+-- Default admin account. The password below is only a placeholder hash: set the
+-- ADMIN_PASSWORD environment variable and the server replaces it with your own
+-- password on the next start (see backend/database/migrate.js). Safe to
+-- re-run: ON DUPLICATE KEY UPDATE is a no-op if this account already exists.
 INSERT INTO users (name, email, password, role) VALUES
  ('SIAHSSR Admin', 'siahssr05@gmail.com', '$2a$10$5VVD8SgYzmx6ubNxqQeBb.XRzxSyqxHYYHLNqQmVWgfj/S7OJ8euC', 'admin')
 ON DUPLICATE KEY UPDATE name=name;

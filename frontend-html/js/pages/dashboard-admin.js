@@ -303,12 +303,21 @@ if (adminUser) {
         });
         document.getElementById("add-paper-form").addEventListener("submit", async (e) => {
           e.preventDefault();
-          const fd = new FormData(e.target);
+          const form = e.target;
+          if (form.dataset.busy === "1") return; // ignore repeated clicks while uploading
+          form.dataset.busy = "1";
+          const btn = form.querySelector('button[type="submit"]');
+          const label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = "Uploading… please wait";
           try {
-            await api.post("/admin/papers", fd);
+            await api.post("/admin/papers", new FormData(form));
             renderPapersTab(page);
           } catch (err) {
             alert(err.data?.error || "Failed to add paper");
+            form.dataset.busy = "0";
+            btn.disabled = false;
+            btn.textContent = label;
           }
         });
 
